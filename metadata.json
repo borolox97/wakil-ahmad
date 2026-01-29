@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Smart Disney Experience Platform (SDEP)",
+  "description": "A cutting-edge digital platform designed to revolutionize the Disney World visitor experience through AI-driven crowd management, smart navigation, and sustainable planning.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
