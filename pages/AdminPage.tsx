@@ -1,17 +1,13 @@
 
 import React from 'react';
 import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell, PieChart, Pie
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import { Users, TrendingUp, AlertTriangle, ShieldCheck, Download, MoreVertical, Search, Filter } from 'lucide-react';
 import { CROWD_HISTORY, RIDES } from '../constants';
 
 const AdminPage: React.FC = () => {
   const data = CROWD_HISTORY;
-  const rideData = RIDES.map(r => ({ name: r.name, value: r.popularityScore }));
-
-  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -64,8 +60,9 @@ const AdminPage: React.FC = () => {
                 <button className="px-3 py-1 bg-white text-slate-400 text-[10px] font-bold rounded-lg border border-slate-100 hover:border-slate-200">DAILY</button>
              </div>
           </div>
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          {/* Added relative, min-h, and min-w-0 to ensure container size is detectable */}
+          <div className="h-[300px] w-full min-w-0 relative">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <AreaChart data={data}>
                 <defs>
                   <linearGradient id="colorDensity" x1="0" y1="0" x2="0" y2="1">
