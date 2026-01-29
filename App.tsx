@@ -10,11 +10,10 @@ import {
   Menu, 
   X, 
   Bell, 
-  User,
   Zap,
-  Clock,
-  Navigation,
-  Info
+  Globe,
+  Wifi,
+  WifiOff
 } from 'lucide-react';
 import { Page } from './types';
 import LandingPage from './pages/LandingPage';
@@ -30,10 +29,29 @@ const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('landing');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<{connected: boolean, data: any | null}>({
+    connected: false,
+    data: null
+  });
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
+    
+    // Fetch initial status from Node.js Backend
+    const checkBackend = async () => {
+      try {
+        const res = await fetch('/api/park-status');
+        if (res.ok) {
+          const data = await res.json();
+          setBackendStatus({ connected: true, data });
+        }
+      } catch (e) {
+        console.warn("Backend not reachable yet - running in standalone mode");
+      }
+    };
+    checkBackend();
+
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -66,7 +84,16 @@ const App: React.FC = () => {
               <div className="w-10 h-10 bg-disney-blue rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
                 <Sparkles size={24} />
               </div>
-              <span className="font-bold text-xl tracking-tight text-slate-800 hidden sm:block">SDEP <span className="text-disney-blue font-light">PRO</span></span>
+              <div className="flex flex-col">
+                <span className="font-bold text-lg leading-tight tracking-tight text-slate-800 hidden sm:block">SDEP <span className="text-disney-blue font-light">PRO</span></span>
+                <div className="flex items-center gap-1">
+                  {backendStatus.connected ? (
+                    <span className="flex items-center gap-1 text-[10px] text-green-500 font-bold uppercase"><Wifi size={10} /> Node Active</span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-[10px] text-amber-500 font-bold uppercase"><WifiOff size={10} /> Local Mode</span>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="hidden md:flex items-center space-x-6">
@@ -121,7 +148,7 @@ const App: React.FC = () => {
       {/* Main Content Area */}
       <main className="flex-grow pt-20 pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {currentPage === 'home' && <HomePage />}
+          {currentPage === 'home' && <HomePage backendData={backendStatus.data} />}
           {currentPage === 'map' && <MapPage />}
           {currentPage === 'tickets' && <TicketPage />}
           {currentPage === 'planner' && <PlannerPage />}
@@ -168,7 +195,10 @@ const App: React.FC = () => {
             </p>
             <div className="flex gap-4">
               <div className="bg-white/10 p-2 rounded-full cursor-pointer hover:bg-white/20 transition-colors">
-                <Info size={16} />
+                <Globe size={16} />
+              </div>
+              <div className="bg-white/10 p-2 rounded-full cursor-pointer hover:bg-white/20 transition-colors">
+                <Zap size={16} />
               </div>
             </div>
           </div>
@@ -190,7 +220,7 @@ const App: React.FC = () => {
           </div>
         </div>
         <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-slate-800 text-slate-500 text-xs text-center">
-          &copy; 2024 SDEP Project. Conceptual Prototype for Academic Purposes. No Disney affiliation.
+          &copy; 2024 SDEP Project. Conceptual Prototype for Academic Purposes. Node.js Backend Active.
         </div>
       </footer>
     </div>

@@ -1,10 +1,17 @@
 
 import React from 'react';
-/* Added Sparkles icon to the imports to fix the error on line 85 */
 import { Cloud, Thermometer, Users, Clock, ArrowRight, Star, MapPin, Sparkles } from 'lucide-react';
 import { RIDES } from '../constants';
 
-const HomePage: React.FC = () => {
+interface HomePageProps {
+  backendData?: any;
+}
+
+const HomePage: React.FC<HomePageProps> = ({ backendData }) => {
+  // Use data from backend if available, otherwise use defaults
+  const crowdInfo = backendData?.crowdLevel || { label: 'Low', percent: 22, color: 'green' };
+  const weatherInfo = backendData?.weather || { temp: 78, condition: 'Sunny' };
+
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Welcome & Weather */}
@@ -18,7 +25,7 @@ const HomePage: React.FC = () => {
             <Cloud className="text-blue-500" />
             <div>
               <div className="text-sm text-slate-400">Weather</div>
-              <div className="font-bold">78°F, Sunny</div>
+              <div className="font-bold">{weatherInfo.temp}°F, {weatherInfo.condition}</div>
             </div>
           </div>
           <div className="h-8 w-px bg-blue-200"></div>
@@ -26,7 +33,9 @@ const HomePage: React.FC = () => {
             <Users className="text-blue-500" />
             <div>
               <div className="text-sm text-slate-400">Crowd</div>
-              <div className="font-bold text-green-600">Low (22%)</div>
+              <div className={`font-bold text-${crowdInfo.color}-600`}>
+                {crowdInfo.label} ({crowdInfo.percent}%)
+              </div>
             </div>
           </div>
         </div>
